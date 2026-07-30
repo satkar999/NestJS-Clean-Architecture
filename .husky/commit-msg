@@ -1,1 +1,31 @@
-npx --no -- commitlint --edit $1
+npx --no -- commitlint --edit "$1" && exit 0
+
+cat <<'EOF'
+
+Commit messages must follow Conventional Commits:
+
+    <type>(<optional scope>): <subject>
+
+Allowed types:
+
+    feat      a new feature
+    fix       a bug fix
+    docs      documentation only
+    style     formatting; no production code change
+    refactor  neither fixes a bug nor adds a feature
+    perf      improves performance
+    test      adds or corrects tests
+    build     build system or dependencies
+    ci        CI configuration or scripts
+    chore     anything else (tooling, housekeeping)
+    revert    reverts a previous commit
+
+Examples:
+
+    feat(auth): add password reset flow
+    fix: prevent crash on empty endorsement list
+    chore: initial commit
+
+EOF
+
+exit 1
