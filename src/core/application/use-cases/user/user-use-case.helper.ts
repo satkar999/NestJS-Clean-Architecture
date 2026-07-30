@@ -8,7 +8,7 @@ export class UserUseCaseHelper {
   async checkExistingUserByEmail(email: string) {
     let response: {
       exists: boolean;
-      user?: UserModel | null;
+      result?: UserModel | null;
     } = {
       exists: false,
     };
@@ -18,7 +18,7 @@ export class UserUseCaseHelper {
     if (existingUser) {
       response = {
         exists: true,
-        user: existingUser,
+        result: existingUser,
       };
     }
     return response;

@@ -49,7 +49,7 @@ export class AuthUseCaseService implements IAuthService {
       dto.email,
     );
 
-    if (!existingUser.exists || !existingUser.user) {
+    if (!existingUser.exists || !existingUser.result) {
       throw new AppException(
         StatusCodeEnum.UNAUTHORIZED,
         `user with email '${dto.email}' does not exists.`,
@@ -57,7 +57,7 @@ export class AuthUseCaseService implements IAuthService {
     }
     const isPasswordValid = await this.authHelper.checkPasswordMatch(
       dto.password,
-      existingUser.user.password ?? '',
+      existingUser.result.password ?? '',
     );
 
     if (!isPasswordValid) {
@@ -67,8 +67,8 @@ export class AuthUseCaseService implements IAuthService {
       );
     }
     const tokens = await this.authHelper.generateAccessAndRefreshTokens(
-      existingUser.user.id,
-      existingUser.user.userRole,
+      existingUser.result.id,
+      existingUser.result.userRole,
     );
 
     this.authHelper.setTokensInResponseCookies(
@@ -81,15 +81,15 @@ export class AuthUseCaseService implements IAuthService {
   async loginGoogleUser(userEmail: string, res: Response) {
     const existingUser =
       await this.userHelper.checkExistingUserByEmail(userEmail);
-    if (!existingUser.exists || !existingUser.user) {
+    if (!existingUser.exists || !existingUser.result) {
       throw new AppException(
         StatusCodeEnum.NOT_FOUND,
         `user with email '${userEmail}' does not exists.`,
       );
     }
     const tokens = await this.authHelper.generateAccessAndRefreshTokens(
-      existingUser.user.id,
-      existingUser.user.userRole,
+      existingUser.result.id,
+      existingUser.result.userRole,
     );
 
     this.authHelper.setTokensInResponseCookies(
@@ -113,16 +113,15 @@ export class AuthUseCaseService implements IAuthService {
       const newUser = this.authFactory.registerOauthUser(dto);
       return await this.dataServices.user.create(newUser);
     }
+    const user = existingUser.result!;
     return {
-      id: existingUser.user!.id,
-      firstName: existingUser.user!.firstName,
-      middleName: existingUser.user!.middleName
-        ? existingUser.user!.middleName
-        : undefined,
-      lastName: existingUser.user!.lastName,
-      email: existingUser.user!.email,
-      userRole: existingUser.user!.userRole,
-      isActive: existingUser.user!.isActive,
+      id: user.id,
+      firstName: user.firstName,
+      middleName: user.middleName ? user.middleName : undefined,
+      lastName: user.lastName,
+      email: user.email,
+      userRole: user.userRole,
+      isActive: user.isActive,
     };
   }
 
